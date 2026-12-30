@@ -1,7 +1,5 @@
 # Projeto: Agentes de AI para SOC (Security Operations Center)
 
-Projeto da disciplina **Agentic AI & Tool Calling** (Pos Tech, AI para Engenheiros de Cibersegurança).
-
 O SOC fictício "Órion" recebe alertas **já triados** (veredito, severidade e justificativa). O projeto
 constrói, em fases, um agente que **investiga** esses alertas: consulta SIEM, threat intel, CMDB e IAM,
 correlaciona as evidências e recomenda uma decisão, com aprovação humana antes de qualquer contenção.
