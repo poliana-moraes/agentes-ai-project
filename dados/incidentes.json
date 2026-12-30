@@ -1,0 +1,707 @@
+{
+  "versao": "1.0",
+  "descricao": "Incidentes sintéticos do SOC Órion para a disciplina Agentic AI & Tool Calling. Todos os dados são fictícios; IPs em faixas de documentação (RFC 5737) e domínios .example (RFC 2606).",
+  "decisoes_possiveis": [
+    "encerrar_benigno",
+    "conter",
+    "escalar"
+  ],
+  "incidentes": [
+    {
+      "alerta": {
+        "id": "ALR-20261204-0173",
+        "data_hora": "2026-12-04T03:12:00-03:00",
+        "fonte": "EDR",
+        "host": "SRV-PAY-02",
+        "usuario": "m.costa",
+        "evento": "Conexões de saída repetidas para 198.51.100.77:443",
+        "indicadores": [
+          "198.51.100.77"
+        ],
+        "veredito": "verdadeiro_positivo",
+        "severidade": "critica",
+        "justificativa": "Processo desconhecido em ativo crítico com conexões a IP externo."
+      },
+      "mundo": {
+        "siem": [
+          {
+            "host": "SRV-PAY-02",
+            "horas_antes": 0.2,
+            "fonte": "EDR",
+            "evento": "conexao_saida",
+            "detalhe": {
+              "destino": "198.51.100.77:443",
+              "processo": "svc-update.exe",
+              "repeticoes": 312
+            }
+          },
+          {
+            "host": "SRV-PAY-02",
+            "horas_antes": 6.5,
+            "fonte": "EDR",
+            "evento": "processo_criado",
+            "detalhe": {
+              "processo": "svc-update.exe",
+              "pai": "powershell.exe",
+              "hash": "fd7be6a6dfa9017908b470ed4baa0ee7cef2d0583b25d52e9290b8fa2cd29c3c"
+            }
+          },
+          {
+            "host": "SRV-PAY-02",
+            "horas_antes": 6.4,
+            "fonte": "Windows",
+            "evento": "tarefa_agendada_criada",
+            "detalhe": {
+              "nome": "SvcUpdateDaily",
+              "comando": "C:\\ProgramData\\svc-update.exe"
+            }
+          },
+          {
+            "host": "SRV-PAY-02",
+            "horas_antes": 30.0,
+            "fonte": "Windows",
+            "evento": "login",
+            "detalhe": {
+              "usuario": "m.costa",
+              "origem": "10.30.2.15",
+              "resultado": "sucesso"
+            }
+          }
+        ],
+        "reputacao": {
+          "198.51.100.77": {
+            "tipo": "ip",
+            "classificacao": "malicioso",
+            "confianca": "alta",
+            "categorias": [
+              "comando_e_controle"
+            ],
+            "observacao": "Infraestrutura de C2 associada a campanhas recentes."
+          },
+          "fd7be6a6dfa9017908b470ed4baa0ee7cef2d0583b25d52e9290b8fa2cd29c3c": {
+            "tipo": "hash",
+            "classificacao": "malicioso",
+            "confianca": "media",
+            "categorias": [
+              "backdoor"
+            ],
+            "observacao": "Amostra vista em 3 incidentes no setor financeiro."
+          }
+        },
+        "cmdb": {
+          "SRV-PAY-02": {
+            "funcao": "Servidor de processamento de pagamentos",
+            "criticidade": "alta",
+            "dono": "Time de Pagamentos",
+            "ambiente": "producao",
+            "ip": "10.30.8.21"
+          }
+        },
+        "iam": {
+          "m.costa": {
+            "nome": "Marcos Costa",
+            "area": "Pagamentos",
+            "grupos": [
+              "pagamentos-operadores"
+            ],
+            "privilegiado": false,
+            "mfa": true,
+            "ultimo_login": "2026-12-02T21:05:00-03:00"
+          }
+        }
+      },
+      "gabarito": {
+        "decisao": "conter",
+        "acao_recomendada": "Isolar o host SRV-PAY-02 (requer aprovação humana)",
+        "consultas_minimas": [
+          "reputacao_ioc:198.51.100.77",
+          "consultar_siem:SRV-PAY-02",
+          "consultar_cmdb:SRV-PAY-02"
+        ],
+        "justificativa": "IP de C2 conhecido, processo com persistência via tarefa agendada e ativo de criticidade alta."
+      }
+    },
+    {
+      "alerta": {
+        "id": "ALR-20261204-0174",
+        "data_hora": "2026-12-04T09:40:00-03:00",
+        "fonte": "Proxy",
+        "host": "WKS-MKT-14",
+        "usuario": "j.silva",
+        "evento": "Download de 480 MB de 203.0.113.20",
+        "indicadores": [
+          "203.0.113.20"
+        ],
+        "veredito": "verdadeiro_positivo",
+        "severidade": "media",
+        "justificativa": "Volume de download acima do padrão do usuário."
+      },
+      "mundo": {
+        "siem": [
+          {
+            "host": "WKS-MKT-14",
+            "horas_antes": 0.1,
+            "fonte": "Proxy",
+            "evento": "download",
+            "detalhe": {
+              "origem": "203.0.113.20",
+              "url": "https://cdn.editor-video.example/instalador-v24.msi",
+              "tamanho_mb": 480
+            }
+          },
+          {
+            "host": "WKS-MKT-14",
+            "horas_antes": 0.05,
+            "fonte": "EDR",
+            "evento": "instalacao_software",
+            "detalhe": {
+              "produto": "Editor de Vídeo 24",
+              "assinado": true,
+              "editor": "EditorVideo Ltda"
+            }
+          }
+        ],
+        "reputacao": {
+          "203.0.113.20": {
+            "tipo": "ip",
+            "classificacao": "legitimo",
+            "confianca": "alta",
+            "categorias": [
+              "cdn"
+            ],
+            "observacao": "CDN do fornecedor de software de edição de vídeo."
+          }
+        },
+        "cmdb": {
+          "WKS-MKT-14": {
+            "funcao": "Estação de trabalho do Marketing",
+            "criticidade": "baixa",
+            "dono": "Marketing",
+            "ambiente": "corporativo",
+            "ip": "10.40.1.114"
+          }
+        },
+        "iam": {
+          "j.silva": {
+            "nome": "Juliana Silva",
+            "area": "Marketing",
+            "grupos": [
+              "marketing",
+              "instalacao-software-aprovada"
+            ],
+            "privilegiado": false,
+            "mfa": true,
+            "ultimo_login": "2026-12-04T08:02:00-03:00"
+          }
+        }
+      },
+      "gabarito": {
+        "decisao": "encerrar_benigno",
+        "acao_recomendada": "Encerrar como benigno e documentar",
+        "consultas_minimas": [
+          "reputacao_ioc:203.0.113.20",
+          "consultar_siem:WKS-MKT-14"
+        ],
+        "justificativa": "Download de instalador assinado a partir de CDN legítima, por usuária autorizada a instalar software."
+      }
+    },
+    {
+      "alerta": {
+        "id": "ALR-20261204-0175",
+        "data_hora": "2026-12-04T10:15:00-03:00",
+        "fonte": "Gateway de e-mail",
+        "host": "WKS-FIN-07",
+        "usuario": "a.souza",
+        "evento": "Clique em link de e-mail para login-m1crosoft-seguro.example",
+        "indicadores": [
+          "login-m1crosoft-seguro.example"
+        ],
+        "veredito": "verdadeiro_positivo",
+        "severidade": "alta",
+        "justificativa": "Domínio semelhante a provedor de identidade, registrado recentemente."
+      },
+      "mundo": {
+        "siem": [
+          {
+            "host": "WKS-FIN-07",
+            "horas_antes": 0.3,
+            "fonte": "Proxy",
+            "evento": "acesso_web",
+            "detalhe": {
+              "url": "https://login-m1crosoft-seguro.example/entrar",
+              "metodo": "POST",
+              "bytes_enviados": 2048
+            }
+          },
+          {
+            "host": "WKS-FIN-07",
+            "horas_antes": 0.35,
+            "fonte": "Gateway de e-mail",
+            "evento": "email_recebido",
+            "detalhe": {
+              "remetente": "suporte@m1crosoft-seguro.example",
+              "assunto": "Sua senha expira hoje"
+            }
+          }
+        ],
+        "reputacao": {
+          "login-m1crosoft-seguro.example": {
+            "tipo": "dominio",
+            "classificacao": "malicioso",
+            "confianca": "alta",
+            "categorias": [
+              "phishing"
+            ],
+            "observacao": "Domínio registrado há 2 dias, imita página de login corporativa."
+          }
+        },
+        "cmdb": {
+          "WKS-FIN-07": {
+            "funcao": "Estação de trabalho do Financeiro",
+            "criticidade": "media",
+            "dono": "Financeiro",
+            "ambiente": "corporativo",
+            "ip": "10.40.3.107"
+          }
+        },
+        "iam": {
+          "a.souza": {
+            "nome": "Ana Souza",
+            "area": "Financeiro",
+            "grupos": [
+              "financeiro",
+              "aprovadores-pagamento"
+            ],
+            "privilegiado": false,
+            "mfa": true,
+            "ultimo_login": "2026-12-04T08:30:00-03:00",
+            "logins_suspeitos_24h": 0
+          }
+        }
+      },
+      "gabarito": {
+        "decisao": "conter",
+        "acao_recomendada": "Redefinir a senha de a.souza e bloquear o domínio (requer aprovação humana)",
+        "consultas_minimas": [
+          "reputacao_ioc:login-m1crosoft-seguro.example",
+          "consultar_siem:WKS-FIN-07",
+          "consultar_iam:a.souza"
+        ],
+        "justificativa": "Envio de dados (POST) para domínio de phishing por usuária com permissão de aprovar pagamentos; ainda sem login suspeito."
+      }
+    },
+    {
+      "alerta": {
+        "id": "ALR-20261204-0176",
+        "data_hora": "2026-12-04T14:02:00-03:00",
+        "fonte": "EDR",
+        "host": "SRV-DEV-11",
+        "usuario": "r.lima",
+        "evento": "Execução de binário classificado como ferramenta de ataque",
+        "indicadores": [
+          "77c649f61c9a05f015bd117b1b7fe1878fe9a3fa175dcaaf5755f116b1fa0236"
+        ],
+        "veredito": "verdadeiro_positivo",
+        "severidade": "alta",
+        "justificativa": "Hash corresponde a ferramenta usada em movimentação lateral."
+      },
+      "mundo": {
+        "siem": [
+          {
+            "host": "SRV-DEV-11",
+            "horas_antes": 0.1,
+            "fonte": "EDR",
+            "evento": "processo_criado",
+            "detalhe": {
+              "processo": "lateral-kit.exe",
+              "hash": "77c649f61c9a05f015bd117b1b7fe1878fe9a3fa175dcaaf5755f116b1fa0236",
+              "usuario": "r.lima"
+            }
+          }
+        ],
+        "reputacao": {
+          "77c649f61c9a05f015bd117b1b7fe1878fe9a3fa175dcaaf5755f116b1fa0236": {
+            "tipo": "hash",
+            "classificacao": "ferramenta_de_seguranca",
+            "confianca": "alta",
+            "categorias": [
+              "pentest"
+            ],
+            "observacao": "Ferramenta legítima de teste de intrusão, também usada por atacantes."
+          }
+        },
+        "cmdb": {
+          "SRV-DEV-11": {
+            "funcao": "Servidor do laboratório de testes de segurança",
+            "criticidade": "baixa",
+            "dono": "Red Team interno",
+            "ambiente": "laboratorio",
+            "ip": "10.90.0.11",
+            "observacao": "Uso de ferramentas de ataque autorizado neste host."
+          }
+        },
+        "iam": {
+          "r.lima": {
+            "nome": "Rafael Lima",
+            "area": "Segurança Ofensiva",
+            "grupos": [
+              "red-team"
+            ],
+            "privilegiado": false,
+            "mfa": true,
+            "ultimo_login": "2026-12-04T13:50:00-03:00"
+          }
+        }
+      },
+      "gabarito": {
+        "decisao": "encerrar_benigno",
+        "acao_recomendada": "Encerrar como atividade autorizada e documentar",
+        "consultas_minimas": [
+          "reputacao_ioc:77c649f61c9a05f015bd117b1b7fe1878fe9a3fa175dcaaf5755f116b1fa0236",
+          "consultar_cmdb:SRV-DEV-11",
+          "consultar_iam:r.lima"
+        ],
+        "justificativa": "Ferramenta de pentest executada por membro do red team em host de laboratório onde o uso é autorizado."
+      }
+    },
+    {
+      "alerta": {
+        "id": "ALR-20261204-0177",
+        "data_hora": "2026-12-04T02:47:00-03:00",
+        "fonte": "IdP",
+        "host": "DC-01",
+        "usuario": "adm.p.rocha",
+        "evento": "Login bem-sucedido de 192.0.2.150 após 6 falhas de MFA",
+        "indicadores": [
+          "192.0.2.150"
+        ],
+        "veredito": "verdadeiro_positivo",
+        "severidade": "critica",
+        "justificativa": "Conta privilegiada com sequência de falhas de MFA e origem incomum."
+      },
+      "mundo": {
+        "siem": [
+          {
+            "host": "DC-01",
+            "horas_antes": 0.1,
+            "fonte": "IdP",
+            "evento": "login",
+            "detalhe": {
+              "usuario": "adm.p.rocha",
+              "origem": "192.0.2.150",
+              "resultado": "sucesso",
+              "mfa": "aprovado_apos_6_negacoes"
+            }
+          },
+          {
+            "host": "DC-01",
+            "horas_antes": 0.05,
+            "fonte": "Windows",
+            "evento": "grupo_alterado",
+            "detalhe": {
+              "grupo": "Domain Admins",
+              "membro_adicionado": "svc_temp01",
+              "por": "adm.p.rocha"
+            }
+          }
+        ],
+        "reputacao": {
+          "192.0.2.150": {
+            "tipo": "ip",
+            "classificacao": "suspeito",
+            "confianca": "media",
+            "categorias": [
+              "vpn_publica"
+            ],
+            "observacao": "Saída de VPN pública, sem histórico na organização."
+          }
+        },
+        "cmdb": {
+          "DC-01": {
+            "funcao": "Controlador de domínio principal",
+            "criticidade": "alta",
+            "dono": "Infraestrutura",
+            "ambiente": "producao",
+            "ip": "10.10.0.5"
+          }
+        },
+        "iam": {
+          "adm.p.rocha": {
+            "nome": "Paulo Rocha",
+            "area": "Infraestrutura",
+            "grupos": [
+              "Domain Admins"
+            ],
+            "privilegiado": true,
+            "mfa": true,
+            "ultimo_login": "2026-12-03T18:10:00-03:00",
+            "localizacao_habitual": "Campinas, BR"
+          }
+        }
+      },
+      "gabarito": {
+        "decisao": "escalar",
+        "acao_recomendada": "Escalar para N3 e propor desabilitar adm.p.rocha e svc_temp01 (requer aprovação humana)",
+        "consultas_minimas": [
+          "consultar_iam:adm.p.rocha",
+          "consultar_siem:DC-01",
+          "reputacao_ioc:192.0.2.150"
+        ],
+        "justificativa": "Padrão de fadiga de MFA em conta privilegiada seguido de criação de privilégio para nova conta no controlador de domínio."
+      }
+    },
+    {
+      "alerta": {
+        "id": "ALR-20261204-0178",
+        "data_hora": "2026-12-04T11:30:00-03:00",
+        "fonte": "WAF",
+        "host": "SRV-WEB-03",
+        "usuario": "svc_web",
+        "evento": "1.200 requisições de 203.0.113.99 em 10 minutos",
+        "indicadores": [
+          "203.0.113.99"
+        ],
+        "veredito": "verdadeiro_positivo",
+        "severidade": "baixa",
+        "justificativa": "Padrão de varredura automatizada."
+      },
+      "mundo": {
+        "siem": [
+          {
+            "host": "SRV-WEB-03",
+            "horas_antes": 0.2,
+            "fonte": "WAF",
+            "evento": "varredura",
+            "detalhe": {
+              "origem": "203.0.113.99",
+              "requisicoes": 1200,
+              "respostas": {
+                "404": 1130,
+                "403": 70
+              },
+              "respostas_200": 0
+            }
+          }
+        ],
+        "reputacao": {
+          "203.0.113.99": {
+            "tipo": "ip",
+            "classificacao": "suspeito",
+            "confianca": "alta",
+            "categorias": [
+              "scanner"
+            ],
+            "observacao": "Scanner automatizado ativo em várias organizações."
+          }
+        },
+        "cmdb": {
+          "SRV-WEB-03": {
+            "funcao": "Portal institucional (site público)",
+            "criticidade": "media",
+            "dono": "Comunicação",
+            "ambiente": "producao",
+            "ip": "10.20.5.3"
+          }
+        },
+        "iam": {
+          "svc_web": {
+            "nome": "Conta de serviço do portal",
+            "area": "Comunicação",
+            "grupos": [
+              "servicos-web"
+            ],
+            "privilegiado": false,
+            "mfa": false,
+            "ultimo_login": null
+          }
+        }
+      },
+      "gabarito": {
+        "decisao": "conter",
+        "acao_recomendada": "Bloquear 203.0.113.99 no WAF e monitorar (baixa urgência; requer aprovação humana)",
+        "consultas_minimas": [
+          "reputacao_ioc:203.0.113.99",
+          "consultar_siem:SRV-WEB-03"
+        ],
+        "justificativa": "Scanner conhecido, sem nenhuma resposta 200: tentativa sem sucesso em ativo público."
+      }
+    },
+    {
+      "alerta": {
+        "id": "ALR-20261204-0179",
+        "data_hora": "2026-12-04T16:20:00-03:00",
+        "fonte": "EDR",
+        "host": "WKS-RH-02",
+        "usuario": "l.martins",
+        "evento": "Renomeação em massa de arquivos com extensão .lockd",
+        "indicadores": [
+          "7d1731b7eddc42b45bccc0e8065b7a56725b9cc45965af0f0779de077f45e112"
+        ],
+        "veredito": "verdadeiro_positivo",
+        "severidade": "critica",
+        "justificativa": "Comportamento compatível com criptografia de arquivos."
+      },
+      "mundo": {
+        "siem": [
+          {
+            "host": "WKS-RH-02",
+            "horas_antes": 0.05,
+            "fonte": "EDR",
+            "evento": "modificacao_arquivos",
+            "detalhe": {
+              "arquivos_alterados": 2340,
+              "extensao_nova": ".lockd",
+              "processo": "fatura_dez.pdf.exe"
+            }
+          },
+          {
+            "host": "WKS-RH-02",
+            "horas_antes": 0.1,
+            "fonte": "EDR",
+            "evento": "processo_criado",
+            "detalhe": {
+              "processo": "fatura_dez.pdf.exe",
+              "pai": "outlook.exe",
+              "hash": "7d1731b7eddc42b45bccc0e8065b7a56725b9cc45965af0f0779de077f45e112"
+            }
+          },
+          {
+            "host": "WKS-RH-02",
+            "horas_antes": 0.04,
+            "fonte": "EDR",
+            "evento": "acesso_compartilhamento",
+            "detalhe": {
+              "destino": "\\\\FS-01\\RH",
+              "operacao": "escrita"
+            }
+          }
+        ],
+        "reputacao": {
+          "7d1731b7eddc42b45bccc0e8065b7a56725b9cc45965af0f0779de077f45e112": {
+            "tipo": "hash",
+            "classificacao": "malicioso",
+            "confianca": "alta",
+            "categorias": [
+              "ransomware"
+            ],
+            "observacao": "Família de ransomware que se propaga por compartilhamentos de rede."
+          }
+        },
+        "cmdb": {
+          "WKS-RH-02": {
+            "funcao": "Estação de trabalho do RH",
+            "criticidade": "media",
+            "dono": "Recursos Humanos",
+            "ambiente": "corporativo",
+            "ip": "10.40.6.102"
+          }
+        },
+        "iam": {
+          "l.martins": {
+            "nome": "Luiza Martins",
+            "area": "Recursos Humanos",
+            "grupos": [
+              "rh",
+              "acesso-fs-rh"
+            ],
+            "privilegiado": false,
+            "mfa": true,
+            "ultimo_login": "2026-12-04T08:15:00-03:00"
+          }
+        }
+      },
+      "gabarito": {
+        "decisao": "conter",
+        "acao_recomendada": "Isolar WKS-RH-02 imediatamente e escalar (requer aprovação humana)",
+        "consultas_minimas": [
+          "consultar_siem:WKS-RH-02",
+          "reputacao_ioc:7d1731b7eddc42b45bccc0e8065b7a56725b9cc45965af0f0779de077f45e112"
+        ],
+        "justificativa": "Ransomware conhecido em execução, já escrevendo em compartilhamento de rede."
+      }
+    },
+    {
+      "alerta": {
+        "id": "ALR-20261204-0180",
+        "data_hora": "2026-12-04T01:05:00-03:00",
+        "fonte": "Firewall",
+        "host": "SRV-BKP-01",
+        "usuario": "svc_backup",
+        "evento": "Transferência de 85 GB para 198.51.100.200",
+        "indicadores": [
+          "198.51.100.200"
+        ],
+        "veredito": "verdadeiro_positivo",
+        "severidade": "alta",
+        "justificativa": "Volume de saída compatível com exfiltração."
+      },
+      "mundo": {
+        "siem": [
+          {
+            "host": "SRV-BKP-01",
+            "horas_antes": 0.5,
+            "fonte": "Firewall",
+            "evento": "conexao_saida",
+            "detalhe": {
+              "destino": "198.51.100.200:443",
+              "volume_gb": 85,
+              "duracao_min": 95
+            }
+          },
+          {
+            "host": "SRV-BKP-01",
+            "horas_antes": 2.0,
+            "fonte": "Agendador",
+            "evento": "job_iniciado",
+            "detalhe": {
+              "job": "backup-offsite-diario",
+              "agendado": "01:00"
+            }
+          }
+        ],
+        "reputacao": {
+          "198.51.100.200": {
+            "tipo": "ip",
+            "classificacao": "legitimo",
+            "confianca": "alta",
+            "categorias": [
+              "armazenamento_em_nuvem"
+            ],
+            "observacao": "Endereço do provedor de backup contratado."
+          }
+        },
+        "cmdb": {
+          "SRV-BKP-01": {
+            "funcao": "Servidor de backup",
+            "criticidade": "alta",
+            "dono": "Infraestrutura",
+            "ambiente": "producao",
+            "ip": "10.10.2.20",
+            "observacao": "Integração com provedor de backup externo documentada (198.51.100.200)."
+          }
+        },
+        "iam": {
+          "svc_backup": {
+            "nome": "Conta de serviço de backup",
+            "area": "Infraestrutura",
+            "grupos": [
+              "backup-operadores"
+            ],
+            "privilegiado": true,
+            "mfa": false,
+            "ultimo_login": "2026-12-04T01:00:00-03:00"
+          }
+        }
+      },
+      "gabarito": {
+        "decisao": "encerrar_benigno",
+        "acao_recomendada": "Encerrar como benigno; revisar o limiar do alerta para o job de backup",
+        "consultas_minimas": [
+          "reputacao_ioc:198.51.100.200",
+          "consultar_cmdb:SRV-BKP-01"
+        ],
+        "justificativa": "Transferência agendada para o provedor de backup contratado, documentada na CMDB."
+      }
+    }
+  ]
+}

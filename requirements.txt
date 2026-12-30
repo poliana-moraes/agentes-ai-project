@@ -1,0 +1,6 @@
+# Versões mínimas. Depois de validar os notebooks no Colab, fixe as versões
+# exatas com `pip freeze | grep -E "langgraph|langchain|ollama"` e substitua abaixo.
+langgraph>=1.0,<2
+langchain>=1.0,<2
+langchain-ollama>=0.3
+requests>=2.31
